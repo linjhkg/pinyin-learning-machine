@@ -1,0 +1,17 @@
+{
+  "name": "乐乐拼音点读机",
+  "short_name": "乐乐拼音机",
+  "description": "标准普通话拼音学习与双拼三拼点读机",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#edf3f0",
+  "theme_color": "#c3ddd3",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

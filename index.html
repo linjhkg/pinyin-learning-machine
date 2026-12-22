@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="乐乐拼音机" />
+  <meta name="theme-color" content="#c3ddd3" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>乐乐拼音点读机 — 标准普通话拼音学习程序</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左侧：高还原实体拼音点读机 -->
+    <main class="machine-wrap" aria-label="乐乐拼音点读机">
+      <div class="machine-body">
+        <!-- 顶部品牌与扬声器装饰 -->
+        <header class="machine-top">
+          <div class="speaker-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+          <div class="brand-logo" title="乐乐拼音点读机">
+            <span class="brand-fish">🐟</span>
+            <span class="brand-text">乐乐鱼</span>
+            <span class="brand-sub">标准拼音点读机</span>
+          </div>
+          <div class="speaker-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+        </header>
+
+        <!-- 复古绿底点阵 LCD 显示屏 -->
+        <section class="lcd-bezel" aria-live="polite">
+          <div class="lcd-screen" id="lcdScreen">
+            <div class="lcd-status-bar">
+              <span class="lcd-mode-badge" id="lcdModeBadge">学习模式</span>
+              <span class="lcd-tone-badge" id="lcdToneBadge">标准呼读</span>
+              <span class="lcd-vol-bars" id="lcdVolBars" title="当前音量">
+                <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+              </span>
+            </div>
+
+            <div class="lcd-main-area">
+              <div class="lcd-pinyin" id="lcdPinyin">a</div>
+              <div class="lcd-sub-info" id="lcdSubInfo">单韵母 · 啊 · 阿姨</div>
+            </div>
+
+            <div class="lcd-footer-bar">
+              <span id="lcdFormula">点击下方拼音按键开始学习</span>
+              <span id="lcdScoreBadge" class="lcd-score-badge hidden">★ 0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 按键主面板 -->
+        <div class="keyboard-area">
+          <!-- 1. 声母区（橙色，3行x8列，最后一格为音乐键） -->
+          <section class="zone zone-initials" aria-label="声母区">
+            <div class="key-grid grid-8" id="initialsGrid"></div>
+            <div class="zone-side-label">声<br />母</div>
+          </section>
+
+          <!-- 2. 韵母区（蓝色，3行x8列，i/u/ü 标记介母） -->
+          <section class="zone zone-finals" aria-label="韵母区">
+            <div class="key-grid grid-8" id="finalsGrid"></div>
+            <div class="zone-side-label">韵<br />母</div>
+          </section>
+
+          <!-- 3. 整体认读音节区（浅灰底深紫蓝键，2行x8列） -->
+          <section class="zone zone-wholes" aria-label="整体认读音节区">
+            <div class="key-grid grid-8" id="wholesGrid"></div>
+            <div class="zone-side-label">整<br />体<br />认<br />读</div>
+          </section>
+
+          <!-- 4. 功能与声调区（翠绿色，2行x8列） -->
+          <section class="zone zone-functions" aria-label="功能与声调区">
+            <div class="func-grid">
+              <!-- 第一行 -->
+              <button class="key key-func" data-func="follow" id="btn-follow">跟读</button>
+              <button class="key key-func" data-func="quiz" id="btn-quiz">测试</button>
+              <button class="key key-func active" data-func="learn" id="btn-learn">学习</button>
+              <button class="key key-func key-func-sm" data-func="rhyme" id="btn-rhyme">拼音<br />口诀</button>
+              <button class="key key-func" data-func="poem" id="btn-poem">古诗</button>
+              <button class="key key-func" data-func="classic" id="btn-classic">国学</button>
+              <button class="key key-func" data-func="char" id="btn-char">识字</button>
+              <button class="key key-vol" data-func="vol-up" id="btn-vol-up">音量<br />+</button>
+
+              <!-- 第二行 -->
+              <button class="key key-func key-func-sm" data-func="shuangpin" id="btn-shuangpin">自由<br />双拼</button>
+              <button class="key key-func key-func-sm" data-func="sanpin" id="btn-sanpin">自由<br />三拼</button>
+              <button class="key key-func" data-func="tone-cycle" id="btn-tone-cycle">声调</button>
+              <button class="key key-tone" data-tone="1" id="btn-tone-1">
+                <span class="tone-mark">ˉ</span>
+                <span class="tone-name">第一声</span>
+              </button>
+              <button class="key key-tone" data-tone="2" id="btn-tone-2">
+                <span class="tone-mark">ˊ</span>
+                <span class="tone-name">第二声</span>
+              </button>
+              <button class="key key-tone" data-tone="3" id="btn-tone-3">
+                <span class="tone-mark">ˇ</span>
+                <span class="tone-name">第三声</span>
+              </button>
+              <button class="key key-tone" data-tone="4" id="btn-tone-4">
+                <span class="tone-mark">ˋ</span>
+                <span class="tone-name">第四声</span>
+              </button>
+              <button class="key key-vol" data-func="vol-down" id="btn-vol-down">音量<br />-</button>
+            </div>
+            <div class="tone-bracket-label" aria-hidden="true">声调</div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- 右侧：教学辅助面板（四线三格、发音要领、四声点读、拓展内容） -->
+    <aside class="companion-panel" aria-label="拼音学习辅助卡">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h1 class="panel-title">标准拼音教学卡</h1>
+          <span class="audio-badge" id="audioEngineBadge">🎙️ 标准普通话离线语音库</span>
+        </div>
+        <div class="panel-controls">
+          <button class="ctrl-pill" id="btnReplay" title="重读当前内容 (空格键)">🔊 重读</button>
+          <button class="ctrl-pill" id="btnSpeed" title="切换语速">🐢 语速: 标准</button>
+          <button class="ctrl-pill" id="btnLcdStyle" title="切换显示屏风格">📟 点阵屏</button>
+        </div>
+      </div>
+
+      <!-- 四线三格标准书写示范 -->
+      <div class="card writing-card">
+        <div class="card-label-row">
+          <span class="card-label">四线三格示范</span>
+          <span class="card-tag" id="cardCategoryTag">单韵母</span>
+        </div>
+        <div class="four-line-grid" id="fourLineGrid">
+          <div class="grid-line line-1"></div>
+          <div class="grid-line line-2"></div>
+          <div class="grid-line line-3"></div>
+          <div class="grid-line line-4"></div>
+          <div class="grid-pinyin" id="gridPinyin">a</div>
+        </div>
+        <div class="tone-pills" id="tonePills"></div>
+      </div>
+
+      <!-- 发音要领 & 拼音口诀 & 例字 -->
+      <div class="card detail-card" id="detailCard">
+        <div class="detail-row">
+          <span class="detail-icon">🎵</span>
+          <div>
+            <div class="detail-title">拼音口诀</div>
+            <div class="detail-text" id="detailRhyme">张大嘴巴 a a a，公鸡叫</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <span class="detail-icon">👄</span>
+          <div>
+            <div class="detail-title">标准发音要领</div>
+            <div class="detail-text" id="detailTip">嘴巴张大，舌头居中放平，声音响亮</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <span class="detail-icon">📖</span>
+          <div>
+            <div class="detail-title">例字与组词</div>
+            <div class="detail-text" id="detailWord">
+              <strong class="example-big">啊</strong> · 阿姨 (ā yí)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 动态模式区：双拼/三拼进度、测试题、古诗、国学、识字、儿歌 -->
+      <div class="card mode-card" id="modeCard">
+        <div class="mode-card-header">
+          <span class="mode-card-title" id="modeCardTitle">💡 使用小贴士</span>
+          <div class="mode-card-actions" id="modeCardActions"></div>
+        </div>
+        <div class="mode-card-body" id="modeCardBody">
+          <p>1. 点击机器上的<strong>声母 / 韵母 / 整体认读</strong>键，即刻播放标准普通话呼读音。</p>
+          <p>2. 点击<strong>第一声 ~ 第四声</strong>或上方四声胶囊，切换当前韵母或音节的声调。</p>
+          <p>3. 切换到<strong>自由双拼</strong>（声母+韵母）或<strong>自由三拼</strong>（声母+介母 i/u/ü +韵母），体验真实拼读！</p>
+          <p>4. 按<strong>测试</strong>进入听音找拼音小游戏，按<strong>跟读</strong>自动逐个领读。</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="pinyin-data.js"></script>
+  <script src="audio-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
